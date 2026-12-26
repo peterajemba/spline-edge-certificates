@@ -1,0 +1,2 @@
+{"dataset": "concrete", "seed": 3, "model": "rc", "forward": 78.69715674948368, "backward": 78.78701089714849, "forward_recorded": 78.69715674948368, "layerwise": 165.84101418194214, "measured": 17.317195892333984, "secs": 29.429473161697388}
+{"dataset": "concrete", "seed": 3, "model": "sw", "forward": 94.47023486051667, "backward": 101.79696673186652, "forward_recorded": 94.47023486051667, "layerwise": 220.02412537063296, "measured": 15.276456832885742, "secs": 20.364591598510742}

@@ -1,0 +1,24 @@
+[
+ {
+  "dataset": "california",
+  "seed": 4,
+  "model": "rc",
+  "forward": 171.3690526936257,
+  "backward": 171.10803405571065,
+  "forward_recorded": 171.3690526936257,
+  "layerwise": 521.4543394879732,
+  "measured": 49.63569641113281,
+  "secs": 110.84427118301392
+ },
+ {
+  "dataset": "california",
+  "seed": 4,
+  "model": "sw",
+  "forward": 185.61254934578966,
+  "backward": 197.27864832876097,
+  "forward_recorded": 185.61254934578966,
+  "layerwise": 565.7423438912203,
+  "measured": 51.4251708984375,
+  "secs": 34.74481797218323
+ }
+]

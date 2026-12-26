@@ -1,0 +1,2 @@
+{"dataset": "airfoil", "seed": 1, "model": "rc", "forward": 138.04904753610137, "backward": 143.2087393810934, "forward_recorded": 138.04904753610137, "layerwise": 224.1141215516572, "measured": 30.33749008178711, "secs": 38.96353721618652}
+{"dataset": "airfoil", "seed": 1, "model": "sw", "forward": 217.15788706569157, "backward": 241.91497018106634, "forward_recorded": 223.04875144939626, "layerwise": 611.5386201982415, "measured": 27.852611541748047, "secs": 26.370458841323853}

@@ -1,0 +1,2 @@
+{"dataset": "california", "seed": 3, "model": "rc", "forward": 162.5388213362431, "backward": 162.5971245231491, "forward_recorded": 162.5388213362431, "layerwise": 282.2834145342083, "measured": 53.32244873046875, "secs": 114.68045592308044}
+{"dataset": "california", "seed": 3, "model": "sw", "forward": 171.53267638903594, "backward": 180.28923334294183, "forward_recorded": 171.53267638903594, "layerwise": 493.1837669556171, "measured": 52.29444885253906, "secs": 52.454575061798096}

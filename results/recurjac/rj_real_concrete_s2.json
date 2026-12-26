@@ -1,0 +1,24 @@
+[
+ {
+  "dataset": "concrete",
+  "seed": 2,
+  "model": "rc",
+  "forward": 94.52501307238636,
+  "backward": 94.4279189496755,
+  "forward_recorded": 94.52501307238636,
+  "layerwise": 148.81149218326317,
+  "measured": 17.4713134765625,
+  "secs": 31.406299352645874
+ },
+ {
+  "dataset": "concrete",
+  "seed": 2,
+  "model": "sw",
+  "forward": 85.78502329964718,
+  "backward": 83.87788289948898,
+  "forward_recorded": 85.78502329964718,
+  "layerwise": 222.8396441360706,
+  "measured": 13.29370403289795,
+  "secs": 23.621795654296875
+ }
+]
