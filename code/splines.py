@@ -203,11 +203,12 @@ def rc_network_bounds(params, G, p):
 
 
 def zhang_zhou_measure(params, G, p):
-    """Our implementation of the complexity measure in Zhang and Zhou (arXiv
-    2410.08026): (prod rho_j)^{2/3} * sum_i (B_i c_i)^{2/3}, with B_i the
-    entrywise l1 norm of layer i's coefficients, c_i = 2p/Delta the B-spline
-    Lipschitz constant (their Remark 3), rho_j a layer Lipschitz bound (here
-    the rc bound a_1, which is the right one for convex aggregation)."""
+    """Earlier variant of Zhang and Zhou's complexity measure (arXiv 2410.08026),
+    kept so that older results can be reproduced. It is NOT their definition:
+    (prod over all layers of rho_j)^{2/3} * sum_i (B_i c_i)^{2/3}, with B_i the
+    largest row l1 norm of layer i's coefficients, c_i = 2p/h, rho_j the rc
+    bound a_1, and no input or offset term. zhang_zhou_exact follows their
+    Section 2.2 and is the one reported in the paper."""
     h = 2.0 / G
     rhos, terms = [], []
     for C, Wl in zip(params["C"], params["W"]):
@@ -217,6 +218,50 @@ def zhang_zhou_measure(params, G, p):
         terms.append((Bi * ci) ** (2.0 / 3.0))
     return float(np.prod(rhos)) ** (2.0 / 3.0) * float(sum(terms))
 
+
+
+def zhang_zhou_exact(params, G, p, d):
+    """Zhang and Zhou's complexity measure (arXiv 2410.08026v2, Section 2.2),
+    tilde alpha = sum_i alpha_i with
+      alpha_i = B_i^{2/3} c_i^{2/3} (prod_{j=i+1}^L rho_j)^{2/3}
+                * (C sum_{j=0}^{i-1} prod_{k=i-j+1}^{i} rho_k + D prod_{k=1}^{i} rho_k)^{2/3},
+    written for a range-closed network in their form psi_j(x) = sum beta g(x):
+    each spline layer has beta_{j,(i,k)} = w_ji c_jik and g_{j,(i,k)}(x) = B_k(x_i);
+    the affine head is one more layer with g_j(y) = y_j and beta = alpha.
+      B_l   = entrywise l1 norm of the betas (their Assumption 2);
+      c_l   = 2p / Delta with Delta = max_j (xi_{j+p} - xi_j) = p h (their Remark 3),
+              and 1 for the head's linear basis;
+      rho_l = an l2 Lipschitz bound of the layer: the spectral norm of the
+              nonnegative matrix w_ji * sup|phi'_ji|, which bounds every Jacobian
+              entrywise; |alpha| for the head;
+      C     = max_l ||Psi_l(0)||_2;  D = sqrt(d), since inputs lie in [-1, 1]^d."""
+    h = 2.0 / G
+    Bs, cs, rhos, Cs = [], [], [], []
+    x0 = None
+    for C, Wl in zip(params["C"], params["W"]):
+        w = np.asarray(jax.nn.softmax(Wl, axis=1))
+        Cn = np.asarray(C)
+        Bs.append(float(np.sum(np.abs(w[:, :, None] * Cn))))
+        cs.append(2.0 * p / (p * h))
+        e1 = np.max(np.abs(np.asarray(diff_q(C, 1))), axis=-1) / h       # sup |phi'| per edge
+        rhos.append(float(np.linalg.norm(w * e1, 2)))
+        z = jnp.zeros((1, Cn.shape[1]))
+        Bz = np.asarray(bspline_basis(z, G, p))[0]                       # (n_in, nb)
+        psi0 = np.einsum("ib,oib,oi->o", Bz, Cn, w)
+        Cs.append(float(np.linalg.norm(psi0)))
+    a = np.asarray(params["alpha"]); b = np.asarray(params["beta"])
+    Bs.append(float(np.sum(np.abs(a)))); cs.append(1.0)
+    rhos.append(float(np.max(np.abs(a)))); Cs.append(float(np.linalg.norm(b)))
+    L = len(Bs); Cmax = max(Cs); D = float(np.sqrt(d))
+    total = 0.0
+    for i in range(1, L + 1):                      # layers numbered 1..L as in the paper
+        later = float(np.prod(rhos[i:]))           # prod_{j=i+1}^L rho_j
+        acc = 0.0
+        for j in range(0, i):                      # sum_{j=0}^{i-1} prod_{k=i-j+1}^{i} rho_k
+            acc += float(np.prod(rhos[i - j:i]))   # rho_{i-j+1..i} -> indices i-j..i-1
+        bracket = Cmax * acc + D * float(np.prod(rhos[:i]))
+        total += (Bs[i - 1] * cs[i - 1]) ** (2 / 3) * later ** (2 / 3) * bracket ** (2 / 3)
+    return total
 
 # ----------------------------------------------------------------- measured derivatives
 def measured_derivatives(f, X, order3=True):

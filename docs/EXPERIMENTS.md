@@ -6,7 +6,7 @@ Nothing here has been submitted, posted or shared. Public knowledge and public o
 synthetic data only; nothing from any employer's work.
 
 ## Layout
-- `code/splines.py`: B-spline and periodic B-spline bases, range-closed (`rc`), KAN-style (`kan`) and MLP models, certified derivative bounds (Lemma 2, Lemma 3, Theorem 2), measured derivative norms, curvature penalty, our implementation of the Zhang-Zhou complexity measure.
+- `code/splines.py`: B-spline and periodic B-spline bases, range-closed (`rc`), KAN-style (`kan`) and MLP models, certified derivative bounds (Lemma 2, Lemma 3, Theorem 2), measured derivative norms, curvature penalty, Zhang and Zhou's complexity measure as they define it (`zhang_zhou_exact`) and an earlier variant (`zhang_zhou_measure`).
 - `code/common.py`: benchmark functions (Feynman-style equations with input ranges chosen here; toy functions from Liu et al. 2024) and the training loop (Adam, cosine schedule, projection for `rc`).
 - `code/exp_feynman.py`, `run_feynman.sh`: E2 function fitting (12 tasks x 2 noise levels x 3 seeds x 5 variants).
 - `code/exp_grid.py`: E4 grid sweep (G = 5, 10, 20, 40); optional 5th argument `sig` runs the sigmoid-wrapped baseline.

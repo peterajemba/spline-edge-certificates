@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import jax.numpy as jnp
 from common import make_data, train
-from splines import rc_network_bounds, sig_network_bounds, zhang_zhou_measure, measured_derivatives
+from splines import rc_network_bounds, sig_network_bounds, zhang_zhou_measure, zhang_zhou_exact, measured_derivatives
 
 task, outdir = sys.argv[1], sys.argv[2]
 steps = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
@@ -30,7 +30,8 @@ for seed in range(seeds):
             rec = dict(task=task, seed=seed, G=G, lam=lam, train_mse=tr, test_mse_plus_noise=te,
                        gap=te - tr, test_rmse_clean=float(np.sqrt(te - 0.05 ** 2)),
                        bound_M1=b[0], bound_M2=b[1], bound_M3=b[2],
-                       meas_M1=m[0], meas_M2=m[1], meas_M3=m[2], zz=zhang_zhou_measure(P, G, p) if KIND == "rc" else None, kind=KIND)
+                       meas_M1=m[0], meas_M2=m[1], meas_M3=m[2], zz=zhang_zhou_measure(P, G, p) if KIND == "rc" else None,
+                       zz_exact=zhang_zhou_exact(P, G, p, Xtr.shape[1]) if KIND == "rc" else None, kind=KIND)
             res.append(rec); print(json.dumps(rec), flush=True)
 os.makedirs(outdir, exist_ok=True)
 json.dump(res, open(os.path.join(outdir, f"grid_{task}{'' if KIND == 'rc' else '_' + KIND}.json"), "w"), indent=1)
