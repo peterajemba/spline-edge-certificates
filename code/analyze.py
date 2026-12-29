@@ -66,8 +66,8 @@ for f in sorted(glob.glob(os.path.join(R, "grid", "grid_*.json"))):
     g += json.load(open(f))
 if g:
     out.append("\n### Grid sweep (median over seeds)\n")
-    out.append("| Task | penalty | G | test RMSE (clean) | gap (test - train MSE) | bound M1 | bound M2 | measured M2 | Zhang-Zhou measure |")
-    out.append("|---|---|---|---|---|---|---|---|---|")
+    out.append("| Task | penalty | G | test RMSE (clean) | gap (test - train MSE) | bound M1 | bound M2 | measured M2 | Zhang-Zhou measure | earlier variant |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|")
     for kind in sorted(set(r.get("kind", "rc") for r in g)):
      for t in sorted(set(r["task"] for r in g)):
         for lam in (0.0, 1e-6):
@@ -76,7 +76,8 @@ if g:
                 if not xs: continue
                 m = lambda k: np.median([r[k] for r in xs])
                 zz = m('zz') if xs[0].get('zz') is not None else float('nan')
-                out.append(f"| {kind} {t} | {'curv' if lam else 'none'} | {G} | {m('test_rmse_clean'):.4f} | {m('gap'):.5f} | {m('bound_M1'):.1f} | {m('bound_M2'):.0f} | {m('meas_M2'):.1f} | {zz:.0f} |")
+                zx = m('zz_exact') if xs[0].get('zz_exact') is not None else float('nan')
+                out.append(f"| {kind} {t} | {'curv' if lam else 'none'} | {G} | {m('test_rmse_clean'):.4f} | {m('gap'):.5f} | {m('bound_M1'):.1f} | {m('bound_M2'):.0f} | {m('meas_M2'):.1f} | {zx:.0f} | {zz:.0f} |")
 
 s = os.path.join(R, "shapes", "shapes.json")
 if os.path.exists(s):
